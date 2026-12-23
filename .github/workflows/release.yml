@@ -1,0 +1,55 @@
+name: Release
+
+# Runs when a version tag such as v1.0.1 is pushed. Builds the app, makes the installer and the
+# small update file, and publishes them. Every installed copy then picks the update up by itself.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+env:
+  FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.zip
+  FFMPEG_SHA256: b9bbbb3acece000cbeec994f856649354e52c773807841e78908374b24d658fd
+  VELOPACK_VERSION: 1.2.161
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Get FFmpeg and check it is the expected file
+        run: ./scripts/get-ffmpeg.ps1 -Url $env:FFMPEG_URL -Sha256 $env:FFMPEG_SHA256
+
+      - name: Check the logic
+        run: dotnet run --project tests/EngineTest -- unit
+
+      - name: Build
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          "VERSION=$version" >> $env:GITHUB_ENV
+          dotnet publish src/QuickClip -c Release -o publish -p:Version=$version -p:UpdateSource="https://github.com/$env:GITHUB_REPOSITORY"
+          if ($LASTEXITCODE) { exit 1 }
+          if (-not (Test-Path publish/ffmpeg/ffmpeg.exe)) { throw 'FFmpeg is missing from the build' }
+
+      - name: Package and publish
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          dotnet tool install -g vpk --version $env:VELOPACK_VERSION
+          $repo = "https://github.com/$env:GITHUB_REPOSITORY"
+          # The previous release is needed to work out the small update file. The first release has none.
+          vpk download github -o Releases --repoUrl $repo --token $env:GITHUB_TOKEN
+          if ($LASTEXITCODE) { Write-Host 'No earlier release found, continuing.' }
+          vpk pack -o Releases -u QuickClip -v $env:VERSION -p publish -e QuickClip.exe --packTitle QuickClip --packAuthors $env:GITHUB_REPOSITORY_OWNER -i src/QuickClip/app.ico
+          if ($LASTEXITCODE) { exit 1 }
+          vpk upload github -o Releases --repoUrl $repo --token $env:GITHUB_TOKEN --publish --tag $env:GITHUB_REF_NAME --releaseName "QuickClip $env:VERSION"
+          if ($LASTEXITCODE) { exit 1 }

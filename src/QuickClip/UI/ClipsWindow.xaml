@@ -1,0 +1,52 @@
+<Window x:Class="QuickClip.UI.ClipsWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="clr-namespace:QuickClip.UI" Title="QuickClip" Icon="/QuickClip;component/app.ico"
+        Width="1120" Height="700" MinWidth="760" MinHeight="460" WindowStartupLocation="CenterScreen" PreviewKeyDown="Window_PreviewKeyDown">
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="300" MinWidth="200" /><ColumnDefinition Width="*" MinWidth="420" /></Grid.ColumnDefinitions>
+
+    <DockPanel Margin="12,12,0,12">
+      <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0" LastChildFill="False">
+        <Button Content="Open folder" Click="OpenFolder_Click" /><Button Content="Settings" Margin="8,0,0,0" Click="Settings_Click" />
+      </DockPanel>
+      <Grid>
+        <ListBox x:Name="Clips" SelectionChanged="Clips_SelectionChanged" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                 VirtualizingPanel.IsVirtualizing="True" AutomationProperties.Name="Saved clips">
+          <ListBox.ItemTemplate><DataTemplate>
+            <StackPanel Margin="0,4">
+              <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding Details}" Opacity="0.7" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="Empty" Text="No clips yet. Press your save key after something good happens." TextWrapping="Wrap" TextAlignment="Center" Opacity="0.7" Margin="24" VerticalAlignment="Center" IsHitTestVisible="False" />
+      </Grid>
+    </DockPanel>
+
+    <DockPanel Grid.Column="1" Margin="12" IsEnabled="False" x:Name="Editor">
+      <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+        <ui:Timeline x:Name="Strip" />
+        <DockPanel Margin="0,8,0,0" LastChildFill="False">
+          <Button x:Name="PlayButton" Content="Play" MinWidth="76" Click="Play_Click" ToolTip="Space" />
+          <Button Content="Set start" Margin="8,0,0,0" Click="SetStart_Click" ToolTip="Start the clip at the white line (I)" />
+          <Button Content="Set end" Margin="8,0,0,0" Click="SetEnd_Click" ToolTip="End the clip at the white line (O)" />
+          <TextBlock x:Name="Times" VerticalAlignment="Center" Margin="14,0,0,0" />
+        </DockPanel>
+        <DockPanel Margin="0,8,0,0" LastChildFill="False">
+          <Button x:Name="LinkButton" DockPanel.Dock="Right" Content="Copy Discord link" Click="Link_Click" ToolTip="Upload the part you kept and copy a link to it" Style="{DynamicResource AccentButtonStyle}" />
+          <Button x:Name="ExportButton" DockPanel.Dock="Right" Content="Save trimmed copy" Margin="0,0,8,0" Click="Export_Click" />
+          <Button DockPanel.Dock="Right" Content="Delete" Margin="0,0,8,0" Click="Delete_Click" ToolTip="Moves the clip to the Recycle Bin" />
+          <Button DockPanel.Dock="Right" Content="Show file" Margin="0,0,8,0" Click="ShowFile_Click" ToolTip="Find the file in its folder" />
+        </DockPanel>
+      </StackPanel>
+      <Grid Background="Black">
+        <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Manual" ScrubbingEnabled="True"
+                      MediaOpened="Player_MediaOpened" MediaEnded="Player_MediaEnded" MediaFailed="Player_MediaFailed" MouseLeftButtonUp="Player_Click" />
+        <StackPanel x:Name="CantPlay" Visibility="Collapsed" VerticalAlignment="Center" HorizontalAlignment="Center">
+          <TextBlock Text="Windows can't play this clip here, but the file is fine." Foreground="White" Margin="0,0,0,10" />
+          <Button Content="Open in video player" HorizontalAlignment="Center" Click="OpenOutside_Click" />
+        </StackPanel>
+        <TextBlock x:Name="Status" Foreground="White" Background="#B0000000" Padding="12,6" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,14" Visibility="Collapsed" />
+      </Grid>
+    </DockPanel>
+  </Grid>
+</Window>

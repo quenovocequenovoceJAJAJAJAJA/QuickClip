@@ -1,0 +1,24 @@
+<Window x:Class="QuickClip.UI.LinkWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Copy Discord link" Icon="/QuickClip;component/app.ico"
+        Width="460" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="24,18,24,20">
+    <StackPanel x:Name="Ask">
+      <TextBlock x:Name="Explain" TextWrapping="Wrap" />
+      <TextBlock x:Name="Lasts" TextWrapping="Wrap" Margin="0,10,0,0" />
+      <CheckBox x:Name="DontAsk" Content="Don't ask again" Margin="0,12,0,0" />
+    </StackPanel>
+    <StackPanel x:Name="Working" Visibility="Collapsed">
+      <TextBlock x:Name="Step" />
+      <ProgressBar x:Name="Bar" Height="6" Margin="0,12,0,0" Maximum="1" />
+    </StackPanel>
+    <StackPanel x:Name="Done" Visibility="Collapsed">
+      <TextBlock x:Name="DoneText" TextWrapping="Wrap" />
+      <TextBox x:Name="LinkBox" IsReadOnly="True" Margin="0,12,0,0" AutomationProperties.Name="Link" />
+    </StackPanel>
+    <TextBlock x:Name="Problem" TextWrapping="Wrap" Foreground="#F0B040" Margin="0,12,0,0" Visibility="Collapsed" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+      <Button x:Name="CloseButton" Content="Cancel" IsCancel="True" MinWidth="90" Click="Close_Click" />
+      <Button x:Name="UploadButton" Content="Upload and copy link" IsDefault="True" Margin="8,0,0,0" Click="Upload_Click" Style="{DynamicResource AccentButtonStyle}" />
+    </StackPanel>
+  </StackPanel>
+</Window>
